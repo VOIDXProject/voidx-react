@@ -1,20 +1,23 @@
-// @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest';
 import { StrictMode, createElement, createRef, act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { VOIDX } from '../dist/index.js';
+import { VOIDX } from '../src/index.ts';
 
 const proof = 'a'.repeat(64);
 const options = { endpoint: '/check', trigger: 'manual', name: 'verification' };
 
-/** Clear globals and the form after each example. */
+/**
+ * Clear globals and the form after each example.
+ * @returns {void}
+ */
 afterEach(() => {
     document.body.replaceChildren();
     vi.unstubAllGlobals();
 });
 
-/** Simulate a challenge and a successful server response.
- * @returns Form containing the widget.
+/**
+ * Simulate a challenge and a successful server response.
+ * @returns {HTMLFormElement} Form containing the widget.
  */
 function fixture() {
     vi.stubGlobal(
@@ -31,7 +34,10 @@ function fixture() {
     return form;
 }
 
-/** Verify Strict Mode, fresh callbacks and stable tokens across parent renders. */
+/**
+ * Verify Strict Mode, fresh callbacks and stable tokens across parent renders.
+ * @returns {Promise<void>}
+ */
 test('keeps exactly one widget and clears the proof on option changes', async () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     const form = fixture();
@@ -39,9 +45,10 @@ test('keeps exactly one widget and clears the proof on option changes', async ()
     const ref = createRef();
     const onReady = vi.fn();
 
-    /** Render the current settings.
+    /**
+     * Render the current settings.
      * @param action Server action to request.
-     * @returns Completion of React effects.
+     * @returns {PromiseLike<void>} Completion of React effects.
      */
     function render(action) {
         return act(() => {
@@ -63,6 +70,7 @@ test('keeps exactly one widget and clears the proof on option changes', async ()
     expect(new FormData(form).get('verification')).toBe(proof);
     await render('signup');
     expect(new FormData(form).get('verification')).toBe('');
+
     await act(() => {
         root.unmount();
     });

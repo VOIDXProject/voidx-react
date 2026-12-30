@@ -1,15 +1,15 @@
 @voidx.at/react - The React adapter
 ===================================
 
-VOIDX is a free, open-source CAPTCHA system for protecting forms against automated
-submissions. You host the widget and the verification endpoint yourself. Your server can choose
-between proof of work and interactive challenges for each form.
+VOIDX is a free, open-source CAPTCHA system for protecting forms against automated submissions. You 
+host the widget and the verification endpoint yourself. Your server can choose between proof of work 
+and interactive challenges for each form.
 
 This component mounts a VOIDX client in a React form. It preserves the proof across ordinary
 re-renders and releases the widget when the component unmounts.
 
 - Read more at [voidx.at](https://voidx.at)
-- Check out our [demo](https://voidx.at/playground)
+- Check out our [playground](https://voidx.at/playground)
 
 ## Libraries
 
@@ -29,7 +29,7 @@ VOIDX project.
 
 ### Backend
 
-- TypeScript: [@voidx.at/server](https://github.com/VOIDXProject/voidx-server)
+- Node/Deno: [@voidx.at/server](https://github.com/VOIDXProject/voidx-server)
     - Adonis: [@voidx.at/adonis](https://github.com/VOIDXProject/voidx-adonis)
 - PHP: [voidx.at/server](https://github.com/VOIDXProject/voidx-php)
     - Laravel: [voidx.at/laravel](https://github.com/VOIDXProject/voidx-laravel)
@@ -43,79 +43,84 @@ VOIDX project.
 
 ## Requirements
 
-- **Usage** — React 18.2 or 19 and React DOM, `@voidx.at/client` 0.1.x, HTTPS or localhost and a same-origin verification endpoint.
-- **Development** — Node.js 22.12 or later and npm. Check out the client alongside this package as `../client`.
+Use a browser with Web Workers and Web Crypto over HTTPS or localhost. Serve the VOIDX
+endpoint from the same origin as your form.
+
+- **Usage** — React 18.2 or 19 and matching React DOM and `@voidx.at/client` 0.1.x as a peer dependency.
+- **Development** — Node.js 24+ and npm.
 
 ## Installation
 
-Build the client first, then the adapter. Run these commands from the adapter directory.
+Install the adapter and the VOIDX client in your React application.
 
 ```sh
-npm --prefix ../client ci
-npm --prefix ../client run build
-npm ci
-npm run build
-```
-
-In your application, install the two local packages and the required framework peers.
-
-```sh
-npm install /path/to/voidx/_frontend/client /path/to/voidx/_frontend/react react react-dom
+npm install @voidx.at/client @voidx.at/react
 ```
 
 ## Usage
 
+The adapter imports `@voidx.at/client` for you. Place the widget inside your form.
+
 ```tsx
-import { useRef } from 'react';
-import { VOIDX, type VOIDXHandle } from '@voidx.at/react';
+import { VOIDX } from '@voidx.at/react';
 import '@voidx.at/react/style.css';
 
-/** Render a contact form with a resettable check.
- * @returns The form and its verification controls.
- */
-export function ContactForm() {
-    const widget = useRef<VOIDXHandle>(null);
-    return (
-        <form action="/contact" method="post">
-            <VOIDX ref={widget} endpoint="/void/challenge" action="contact"
-                appearance="checkbox" trigger="click" />
-            <button type="button" onClick={() => widget.current?.reset()}>Reset</button>
-            <button type="submit">Send</button>
-        </form>
-    );
+/** Render the check inside the contact form. */
+export function ContactCaptcha() {
+    return <VOIDX endpoint="/void/challenge" action="contact" trigger="click" />;
 }
 ```
 
-Use `onReady` to receive the token or `onStateChange` for both state and proof. The component
-also accepts `onError`, `onExpired` and `onVerified`. The ref exposes the controls described below.
-When using server components, place the interactive form in a client component.
+Before processing the form, verify the `void` token and `void_website` honeypot on the server
+for the `contact` action.
 
-### Form integration
+### Browser without a bundler
 
-The server must check the `void` token and `void_website` honeypot for the expected action.
-A ready token still requires server verification. With `trigger="manual"`, await `execute()`
-before submitting. Call `reset()` to start again or `markVerified()` after server acceptance.
+Copy `voidx-react.js` and `style.css` from the package’s `dist/` directory to `/assets/`.
+The browser module includes the client. Use browser-ready ES modules for React and React DOM that 
+share a single React instance.
 
-Choose `widget`, `compact`, `checkbox`, `inline` or `invisible` for the appearance.
-Use `locale` for English or German and `theme` for automatic, light or dark mode.
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="/assets/style.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "react": "/assets/react.js",
+            "react-dom/client": "/assets/react-dom-client.js"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div id="captcha"></div>
 
-### Optional Rust module
+    <script type="module">
+        import { createElement } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { VOIDX } from '/assets/voidx-react.js';
 
-Serve the client's `dist/voidx.wasm` and `dist/NOTICE.md` on your origin. Enable Argon2id on
-the server and explicitly opt in on the client using the following settings.
-
-`wasm={true} wasmUrl="/assets/voidx.wasm"`
+        const options = { endpoint: '/void/challenge', action: 'contact', trigger: 'click' };
+        const root = createRoot(document.querySelector('#captcha'));
+        root.render(createElement(VOIDX, options));
+    </script>
+</body>
+</html>
+```
 
 ## Documentation
 
-See the [VOIDX documentation](https://voidx.at/docs) for configuration and server verification.
+The client includes an optional Rust module for Argon2id via WebAssembly. See the
+[VOIDX documentation](https://voidx.at/docs) for setup, widget options and events.
 
 ## Testing
 
-Run these commands after installing the dependencies and building the client.
-The Vitest suite exercises the built adapter in a simulated browser environment.
+Run the type checks and Vitest suite from the package directory.
 
 ```sh
+npm ci
 npm run typecheck
 npm test
 ```
@@ -124,8 +129,7 @@ npm test
 
 VOIDX and all official packages are completely free to use and will never be paid software.
 
-Published under the [MIT License](./LICENSE.md).
-
+Published under the [MIT License](./LICENSE.md).  \
 Copyright © 2021 - 2026 Sam <sam@rat.md> (https://rat.md)
 
 _rat.md is an OpenSource initiative by pytesNET._

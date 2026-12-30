@@ -1,13 +1,47 @@
 {
     "name": "@voidx.at/react",
-    "version": "0.1.0",
     "type": "module",
+    "version": "0.1.0",
+    "description": "The official React integration for VOIDX, providing a reusable CAPTCHA component for React applications.",
+    "keywords": [
+        "voidx",
+        "captcha",
+        "bot-protection",
+        "anti-spam",
+        "self-hosted",
+        "proof-of-work",
+        "typescript",
+        "react",
+        "react-component",
+        "react-dom"
+    ],
+    "homepage": "https://voidx.at",
     "license": "MIT",
+    "author": "Sam <sam@rat.md> (https://rat.md)",
+    "bugs": {
+        "url": "https://www.github.com/VOIDXProject/voidx-react/issues",
+        "email": "info@rat.md"
+    },
+    "funding": [
+        {
+            "type": "buymeacoffee",
+            "url": "https://buymeacoff.ee/ratmd"
+        }
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/VOIDXProject/voidx-react.git"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
     "files": [
         "dist"
     ],
     "main": "./dist/index.cjs",
     "module": "./dist/index.js",
+    "unpkg": "./dist/voidx-react.js",
+    "jsdelivr": "./dist/voidx-react.js",
     "types": "./dist/index.d.ts",
     "exports": {
         ".": {
@@ -17,30 +51,29 @@
         },
         "./style.css": "./dist/style.css"
     },
+    "scripts": {
+        "prepare": "npm run build",
+        "build": "vite build && tsc -p tsconfig.json",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test": "vitest run"
+    },
+    "engines": {
+        "node": ">=24"
+    },
     "peerDependencies": {
         "@voidx.at/client": "^0.1.0",
         "react": "^18.2.0 || ^19.0.0"
     },
-    "scripts": {
-        "build": "node build.mjs && tsc -p tsconfig.json",
-        "typecheck": "tsc -p tsconfig.json --noEmit",
-        "test": "npm run build && vitest run"
-    },
     "devDependencies": {
-        "vite": "^8.4.6",
-        "typescript": "^7.1.0",
-        "prettier": "^3.10.3",
-        "@voidx.at/client": "file:../client",
-        "react": "^19.0.0",
-        "react-dom": "^19.0.0",
         "@types/react": "^19",
         "@types/react-dom": "^19",
-        "vitest": "^5.1.2",
-        "jsdom": "^28.0.0"
-    },
-    "homepage": "https://voidx.at",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/VOIDXProject/voidx-react.git"
+        "@voidx.at/client": "git+https://github.com/VOIDXProject/voidx-client.git",
+        "jsdom": "^28.0.0",
+        "prettier": "^3.10.3",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+        "typescript": "^7.1.0",
+        "vite": "^8.4.6",
+        "vitest": "^5.1.2"
     }
 }
